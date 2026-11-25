@@ -44,8 +44,9 @@ RSpec.describe RemoveTimestampDefaults do
         described_class.new.exec_migration(connection, :down)
 
         [:scheduler, :attachments].zip(["until", "release_at"]).each do |table, name|
-          column = connection.columns(table).find { |entry| entry.name == name }
-          expect(column.default_function).to match(/current_timestamp/i)
+          # Read the server's metadata directly: MySQL may normalize this to (now()).
+          column = connection.select_one("SHOW COLUMNS FROM #{table} LIKE '#{name}'")
+          expect(column.fetch("Default")).to match(/\b(?:current_timestamp|now)\b/i)
         end
       end
     ensure
