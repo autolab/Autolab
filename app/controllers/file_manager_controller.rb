@@ -230,23 +230,9 @@ private
   end
 
   def check_path_exist(path)
-    requested_path = safe_expand_path(path)
+    @absolute_path = safe_expand_path(path)
     @relative_path = path
-    raise ActionController::RoutingError, 'Not Found' unless File.exist?(requested_path)
-
-    # Resolve each component from existing directory entries instead of using
-    # request data directly as a path for file reads and downloads.
-    components = requested_path.relative_path_from(BASE_DIRECTORY).each_filename
-    @absolute_path = components.reduce(Pathname.new(BASE_DIRECTORY)) do |directory, component|
-      next directory if component == "."
-
-      directory.children.find { |entry| entry.basename.to_s == component } ||
-        raise(ActionController::RoutingError, 'Not Found')
-    end
-    base_path = Pathname.new(BASE_DIRECTORY).realpath
-    unless Archive.in_dir?(@absolute_path.realpath, base_path, strict: false)
-      raise ActionController::RoutingError, 'Not Found'
-    end
+    raise ActionController::RoutingError, 'Not Found' unless File.exist?(@absolute_path)
 
     @absolute_path
   end
@@ -272,16 +258,7 @@ private
   end
 
   def is_binary_file?(path)
-    file_path = Pathname.new(path).realpath
-    base_path = Pathname.new(BASE_DIRECTORY).realpath
-    unless Archive.in_dir?(file_path, base_path, strict: false)
-      raise ActionController::RoutingError, 'Not Found'
-    end
-
-    mime_type = Marcel::MimeType.for(file_path, name: file_path.to_s)
-    return !Marcel::Magic.new(mime_type).text? unless mime_type == Marcel::MimeType::BINARY
-
-    content = File.binread(file_path).force_encoding(Encoding::UTF_8)
-    !content.valid_encoding? || content.match?(/[\x00-\x08\x0B\x0C\x0E-\x1F]/)
+    mime_type = Marcel::MimeType.for(name: path)
+    mime_type.present? && !mime_type.start_with?("text/")
   end
 end

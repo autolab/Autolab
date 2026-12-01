@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_11_24_000000) do
+ActiveRecord::Schema.define(version: 2024_04_06_174050) do
 
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
@@ -326,7 +326,7 @@ ActiveRecord::Schema.define(version: 2026_11_24_000000) do
     t.integer "course_id"
     t.datetime "created_at"
     t.datetime "updated_at"
-    t.datetime "until", null: false
+    t.datetime "until"
     t.boolean "disabled", default: false
   end
 
