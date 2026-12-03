@@ -9,6 +9,11 @@ require 'capybara/rails'
 require "devise"
 require "selenium/webdriver"
 
+Selenium::WebDriver::Chrome.path = ENV["CHROME_BIN"] if ENV["CHROME_BIN"]
+if ENV["CHROMEDRIVER_PATH"]
+  Selenium::WebDriver::Chrome::Service.driver_path = ENV["CHROMEDRIVER_PATH"]
+end
+
 include Contexts
 
 # Requires supporting ruby files in spec/support/ and its subdirectories.

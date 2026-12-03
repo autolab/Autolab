@@ -47,6 +47,14 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
 
+      # Capybara's wildcard storage cleanup is incompatible with Chrome 158+.
+      - name: Set up Chrome 157
+        id: chrome
+        uses: browser-actions/setup-chrome@v2
+        with:
+          chrome-version: '157.0.8103.78'
+          install-chromedriver: true
+
       - name: Install SQLite3 library
         run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
 
@@ -72,4 +80,7 @@ jobs:
           RAILS_ENV=test bundle exec rails autolab:setup_test_env
 
       - name: Run tests
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+          CHROMEDRIVER_PATH: ${{ steps.chrome.outputs.chromedriver-path }}
         run: bundle exec rails spec
