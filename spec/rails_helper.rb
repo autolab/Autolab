@@ -52,7 +52,7 @@ RSpec.configure do |config|
 
   Capybara.register_driver :headless_chrome do |app|
     options = Selenium::WebDriver::Chrome::Options.new(
-      args: %w[headless no-sandbox disable-gpu disable-dev-shm-usage],
+      args: %w[headless no-sandbox disable-gpu disable-dev-shm-usage window-size=1440,1000],
     )
 
     Capybara::Selenium::Driver.new(
