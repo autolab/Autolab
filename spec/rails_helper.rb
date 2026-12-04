@@ -9,6 +9,11 @@ require 'capybara/rails'
 require "devise"
 require "selenium/webdriver"
 
+Selenium::WebDriver::Chrome.path = ENV["CHROME_BIN"] if ENV["CHROME_BIN"]
+if ENV["CHROMEDRIVER_PATH"]
+  Selenium::WebDriver::Chrome::Service.driver_path = ENV["CHROMEDRIVER_PATH"]
+end
+
 include Contexts
 
 # Requires supporting ruby files in spec/support/ and its subdirectories.
@@ -21,7 +26,7 @@ ActiveRecord::Migration.maintain_test_schema!
 RSpec.configure do |config|
   config.include ActionDispatch::TestProcess
   # Remove this line if you're not using ActiveRecord or ActiveRecord fixtures
-  config.fixture_path = Rails.root.join("spec/fixtures")
+  config.fixture_paths = [Rails.root.join("spec/fixtures")]
   config.file_fixture_path = Rails.root.join("spec/fixtures")
   # If you're not using ActiveRecord, or you'd prefer not to run each of your
   # examples within a transaction, remove the following line or assign false
@@ -47,7 +52,7 @@ RSpec.configure do |config|
 
   Capybara.register_driver :headless_chrome do |app|
     options = Selenium::WebDriver::Chrome::Options.new(
-      args: %w[headless no-sandbox disable-gpu disable-dev-shm-usage],
+      args: %w[headless no-sandbox disable-gpu disable-dev-shm-usage window-size=1440,1000],
     )
 
     Capybara::Selenium::Driver.new(
