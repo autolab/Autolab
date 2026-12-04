@@ -5,6 +5,7 @@ class Scheduler < ApplicationRecord
 
   validates :interval, numericality: true
   validates :action, presence: true
+  validates :until, presence: true
   validates_associated :course
 
   def status
