@@ -128,8 +128,8 @@ RSpec.describe ScoreboardsController, type: :controller do
     end
 
     it "orders default entries by total and then time" do
-      high = { problems: { "p" => 2 }, time: 2.minutes.ago }
-      low = { problems: { "p" => 1 }, time: 1.minute.ago }
+      high = { problems: { "p" => 2 }, time: 1.minute.ago }
+      low = { problems: { "p" => 1 }, time: 2.minutes.ago }
       expect(controller.send(:scoreboardOrderSubmissions, high, low)).to eq(-1)
 
       tied_earlier = { problems: { "p" => 2 }, time: 3.minutes.ago }

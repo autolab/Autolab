@@ -87,7 +87,10 @@ RSpec.describe GradebookHelper, type: :helper do
     it "exports student information, statuses, versions, and late-day totals" do
       rows = CSV.parse(helper.gradebook_csv(matrix, course))
       expect(rows.first).to eq(helper.csv_header(matrix, course))
-      expect(rows.second).to include("<student@example.com>", "88.1", "3", "1", "2", "90.5")
+      expect(rows.second).to eq([
+                                  "<student@example.com>", "<First>", "Last", "A", "B",
+                                  "SCS", "CS", "2026", "1", "2", "88.1", "3", "89.5", "90.5"
+                                ])
     end
   end
 

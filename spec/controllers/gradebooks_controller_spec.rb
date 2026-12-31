@@ -39,7 +39,12 @@ RSpec.describe GradebooksController, type: :controller do
       sign_in instructor_user
       get :view, params: base_params
       expect(response).to be_successful
-      expect(controller.instance_variable_get(:@options).values).to all(be(true))
+      expect(controller.instance_variable_get(:@options)).to eq(
+        linkify_andrew_ids: true,
+        render_excused_grade_type: true,
+        render_zeroed_grade_type: true,
+        show_actions: true
+      )
     end
 
     it "allows a course assistant to view their own section" do
@@ -47,7 +52,12 @@ RSpec.describe GradebooksController, type: :controller do
       sign_in course_assistant_user
       get :view, params: base_params.merge(section: "B")
       expect(response).to be_successful
-      expect(controller.instance_variable_get(:@options).values).to all(be(false))
+      expect(controller.instance_variable_get(:@options)).to eq(
+        linkify_andrew_ids: false,
+        render_excused_grade_type: false,
+        render_zeroed_grade_type: false,
+        show_actions: false
+      )
     end
 
     it "prevents a course assistant from viewing another section" do
@@ -118,8 +128,17 @@ RSpec.describe GradebooksController, type: :controller do
       get :statistics, params: base_params
 
       expect(response).to be_successful
-      expect(controller.instance_variable_get(:@course_stats).keys)
-        .to include(assessment.name, "#{assessment.category_name} Average", "Course Average")
+      expect(controller.instance_variable_get(:@course_stats)).to eq(
+        assessment.name => {
+          median: 9.0, min: 8.0, max: 10.0, mean: 9.0, stddev: 1.0
+        },
+        "#{assessment.category_name} Average" => {
+          median: 90.0, min: 80.0, max: 100.0, mean: 90.0, stddev: 10.0
+        },
+        "Course Average" => {
+          median: 90.0, min: 85.0, max: 95.0, mean: 90.0, stddev: 5.0
+        }
+      )
     end
   end
 
