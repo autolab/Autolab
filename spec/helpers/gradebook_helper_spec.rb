@@ -10,7 +10,7 @@ RSpec.describe GradebookHelper, type: :helper do
   end
   let(:cud) do
     instance_double(CourseUserDatum, id: 11, user:, course_number: "15213", lecture: "A",
-                                        section: "B", school: "SCS", major: "CS", year: "2026")
+                                     section: "B", school: "SCS", major: "CS", year: "2026")
   end
   let(:course) do
     instance_double(Course, assessment_categories: ["Labs"], assessments:,
@@ -20,7 +20,9 @@ RSpec.describe GradebookHelper, type: :helper do
     instance_double(GradeMatrix, has_category?: true, has_assessment?: true, has_cud?: true)
   end
   let(:submission) { instance_double(Submission, version: 3) }
-  let(:aud_relation) { double(find_by: instance_double(AssessmentUserDatum, latest_submission: submission)) }
+  let(:aud_relation) {
+    double(find_by: instance_double(AssessmentUserDatum, latest_submission: submission))
+  }
 
   before do
     allow(course).to receive(:assessments_with_category).with("Labs").and_return([assessment])

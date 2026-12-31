@@ -31,8 +31,10 @@ RSpec.describe ScoreboardsController, type: :controller do
     it "updates permitted scoreboard settings" do
       scoreboard = Scoreboard.create!(assessment:, banner: "old", colspec: "")
       patch :update, params: base_params.merge(scoreboard: {
-        banner: "new", include_instructors: true, assessment_id: 0
-      })
+                                                 banner: "new",
+                                                 include_instructors: true,
+                                                 assessment_id: 0
+                                               })
       expect(scoreboard.reload).to have_attributes(banner: "new", include_instructors: true,
                                                    assessment_id: assessment.id)
       expect(flash[:success]).to eq("Scoreboard saved.")
@@ -75,7 +77,7 @@ RSpec.describe ScoreboardsController, type: :controller do
 
     it "uses a valid custom column specification" do
       assessment.scoreboard.update!(colspec: '{"scoreboard":[{"hdr":"Runtime","asc":true}]}')
-      student_cud.submissions.where(assessment:).update_all(autoresult: '{"scoreboard":[12.5]}')
+      student_cud.submissions.where(assessment:).update(autoresult: '{"scoreboard":[12.5]}')
       get :show, params: base_params
       expect(response).to be_successful
       expect(controller.instance_variable_get(:@colspec))
@@ -91,7 +93,8 @@ RSpec.describe ScoreboardsController, type: :controller do
       controller.instance_variable_set(:@assessment, assessment.reload)
       controller.instance_variable_set(:@scoreboard, scoreboard)
       controller.instance_variable_set(:@course, course)
-      controller.instance_variable_set(:@cud, course.course_user_data.find_by(user: instructor_user))
+      controller.instance_variable_set(:@cud,
+                                       course.course_user_data.find_by(user: instructor_user))
     end
 
     it "summarizes blank, invalid, default, and custom column specs" do

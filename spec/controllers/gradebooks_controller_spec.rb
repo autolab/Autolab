@@ -126,12 +126,12 @@ RSpec.describe GradebooksController, type: :controller do
   describe "POST bulk_release" do
     it "releases every unreleased score" do
       scores = Score.joins(:problem).where(problems: { assessment_id: course.assessment_ids })
-      scores.update_all(released: false)
+      scores.update(released: false)
       sign_in instructor_user
       post :bulk_release, params: base_params
       expect(scores.reload.where(released: false)).to be_empty
       expect(response).to redirect_to(course_course_user_datum_gradebook_path(course,
-                                                                               instructor_cud))
+                                                                              instructor_cud))
     end
   end
 end

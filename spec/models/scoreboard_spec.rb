@@ -37,7 +37,8 @@ RSpec.describe Scoreboard, type: :model do
   include_examples "an invalid column specification", "not json", "unexpected token"
   include_examples "an invalid column specification", "[]", "must be a hash object"
   include_examples "an invalid column specification", '{}', "missing 'scoreboard'"
-  include_examples "an invalid column specification", '{"scoreboard":[]}', "must be a non-empty array"
+  include_examples "an invalid column specification", '{"scoreboard":[]}',
+                   "must be a non-empty array"
   include_examples "an invalid column specification", '{"scoreboard":[1]}', "is not a hash object"
   include_examples "an invalid column specification", '{"scoreboard":[{}]}', "missing a 'hdr'"
   include_examples "an invalid column specification",
